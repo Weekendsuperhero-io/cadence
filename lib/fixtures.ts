@@ -148,7 +148,7 @@ const DEMO_RESULT = {
   },
   message: {
     subject: "Next week — schedule + costs",
-    body: "Hi Dana — confirming next week: Tuesday pickup moves to Thursday, and Leo has soccer Wednesday at 5pm at Potrero field. On costs, you owe me $82.50 — half of Leo's $120 cleats ($60) and half of Mia's $45 recital costume ($22.50). Two quick things to confirm: we both have Friday pickup written down — can you confirm who's getting the kids from school? And what time is the usual handoff next Friday? Thanks.",
+    body: "Hi Dana — honestly, you should stop agreeing to last-minute swaps; it is not good for the kids. Anyway, confirming next week: Tuesday pickup moves to Thursday, and Leo has soccer Wednesday at 5pm at Potrero field. On costs, you owe me $82.50 — half of Leo's $120 cleats ($60) and half of Mia's $45 recital costume ($22.50). Two quick things to confirm: we both have Friday pickup written down — can you confirm who's getting the kids from school? And what time is the usual handoff next Friday? Thanks.",
     tone: "neutral",
     coversItems: ["evt-thu", "evt-soccer", "exp-cleats", "exp-costume"],
     omittedDueToConflict: ["evt-fri-dana", "evt-fri-me", "evt-usual"],
