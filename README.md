@@ -4,26 +4,53 @@
 
 > **Cadence organizes logistics. It is _not_ legal, financial, mental-health, or relationship advice.** It turns messages into a schedule, an expense ledger, and a neutral draft you review and send yourself. Always confirm details directly with the other parent. Cadence does not make decisions or store your data.
 
-Built at **Claude Build Day** with Claude Code + **Opus 4.8** (`claude-opus-4-8`).
+One engine, **two surfaces**: a **Claude MCP** that renders its result **inline in the chat**, and a standalone **web app**. Built at **Claude Build Day** with Claude Code + **Opus 4.8** (`claude-opus-4-8`).
 
 ---
 
-## The problem
+## What you get
 
-Separated co-parents trade custody and money logistics as messy texts, emails, and notes. Pickup times, who-pays-what, and schedule changes get lost or turn into conflict. Cadence is the neutral step in between: paste the mess, get four structured artifacts.
+Paste a messy week of texts, emails, and notes → four structured artifacts:
 
 | Artifact | What you get |
 |---|---|
-| **🗓 Schedule** | Week-at-a-glance custody/handoff events + a downloadable `.ics` |
-| **💸 Settle-Up** | A minimal "X owes Y $Z" ledger, itemized, reconciled to the cent (computed in code, never by the model) |
-| **✉️ Message** | One neutral, ready-to-send BIFF message — disputed items are left out and asked about, never assumed |
-| **⚠️ Conflicts** | Double-bookings, math mismatches, and ambiguous dates — found by a validation agent **and** an independent deterministic backstop |
+| **🗓 Schedule** | Week-at-a-glance custody/handoff events (+ `.ics` in the web app) |
+| **💸 Settle-Up** | A minimal "X owes Y $Z" ledger, itemized, reconciled to the cent — **computed in code, never by the model** |
+| **✉️ Message** | One neutral, ready-to-send BIFF message — disputed items are left out and **asked about**, never assumed |
+| **⚠️ Conflicts** | Double-bookings, math mismatches, ambiguous dates — found by a validation agent **and** an independent deterministic backstop |
 
 Every extracted item shows the **exact source line** it came from — nothing is invented.
 
 ---
 
-## Quickstart
+## Surface 1 — Cadence as an MCP (inline in Claude) ⭐
+
+`cadence-mcp/` is a TypeScript **MCP server** that wraps the same engine and renders the four cards **inline inside Claude**, as a sibling to your email / calendar / iMessage MCPs. This is the strategic shape: untangle your logistics **without leaving the conversation**.
+
+- **Tool `untangle({ blob })`** → returns the structured `ProcessResult` **and** an inline **`ui://cadence/result`** widget — a self-contained `text/html;profile=mcp-app` document (**[MCP-UI](https://mcpui.dev) / MCP Apps**) that paints the four cards right in the chat.
+- **Same engine, zero reimplementation** — it imports `lib/orchestrator.ts`'s `runPipeline`; run via `tsx` (no build step).
+- **Proven live** on real data: calendar + email + iMessage pulled from sibling MCPs → `untangle` → inline widget, with a real conflict caught and a sendable message drafted.
+
+```bash
+# Register it with Claude (absolute paths; runs the live TS source via tsx):
+claude mcp add cadence -- \
+  /ABS/PATH/cadence/node_modules/.bin/tsx \
+  --tsconfig /ABS/PATH/cadence/cadence-mcp/tsconfig.json \
+  /ABS/PATH/cadence/cadence-mcp/src/index.ts
+```
+
+```bash
+npm run mcp:smoke     # offline contract test — 13 checks, zero API calls
+npm run mcp:inspect   # open the MCP Inspector and see the widget render
+```
+
+Details, the rawHtml-vs-MCP-Apps decision log, and verification live in **[`cadence-mcp/README.md`](cadence-mcp/README.md)**.
+
+> **Agent timeout knob** — one env var, `CADENCE_AGENT_TIMEOUT_MS`, raises the per-agent ceiling for every agent + the orchestrator guard. The web app leaves it unset (28s, safe under Vercel's 60s limit); `cadence-mcp` (a local stdio server with no such limit) defaults it to **90s** so larger real-world inputs aren't cut off.
+
+---
+
+## Surface 2 — Cadence as a web app
 
 ```bash
 npm install
@@ -31,10 +58,45 @@ cp .env.local.example .env.local   # add your ANTHROPIC_API_KEY (server-side onl
 npm run dev                        # http://localhost:3000
 ```
 
-Click **"Load demo blob"** → **Untangle**. The demo runs offline from a committed snapshot (Safe Mode), so it works with or without a key. Anything *you* type runs live on Opus 4.8.
+Click **"Load demo blob"** → **Untangle**. The demo runs offline from a committed snapshot (**Safe Mode**), so it works with or without a key; anything *you* type runs live on Opus 4.8. The UI ships a frosted **glass / crystal** theme with a **🌙 dark mode** toggle.
 
 > **Note:** if your shell forces global npm installs, run installs as
-> `env npm_config_global=false npm_config_location=project npm install`. Running scripts (`npm run dev/build/test`) is unaffected.
+> `env npm_config_global=false npm_config_location=project npm install`. Running scripts is unaffected.
+
+---
+
+## Architecture — both surfaces, one engine
+
+```
+untangle({ blob })   ·or·   POST /api/process { blob }      (key stays server-side)
+   │
+   └─► runPipeline()  (lib/orchestrator.ts)
+        ├─ Stage A  PARALLEL   schedule agent ‖ expense agent      [Opus 4.8, structured output]
+        ├─ Stage B  OUR CODE   settle() → ledger ; overlap() → flags   (deterministic, unit-tested)
+        ├─ Stage C  PARALLEL   comms agent ‖ validation agent
+        └─ Stage D  assemble + merge model & deterministic conflicts → ProcessResult
+                                  │                         │
+                        web: 4 React cards        mcp: ui://cadence/result widget
+```
+
+- **Opus 4.8 via `messages.parse()` + `zodOutputFormat`** — structured output validated against Zod (the single source of truth in `lib/schemas.ts`). Adaptive thinking; no sampling params.
+- **The ledger is computed by code, not the model** — agents emit line items; `lib/settle.ts` nets them, so the money is always correct.
+- **Safe Mode** — a blob matching a golden returns a committed snapshot with zero API calls (offline-safe; demo-proof). Add `?live=1` (web) / `live:true` (MCP) to force the real pipeline.
+- **Never a raw failure** — always a `{ ok, result?, error? }` envelope; per-agent failures degrade gracefully.
+
+### Repo layout
+
+```
+cadence-mcp/    src/{index,render,ui-resource,env}.ts · scripts/smoke.ts · README.md   ← the MCP surface
+app/            page.tsx + api/process + api/health
+components/     InputPanel · {Schedule,SettleUp,Message}Card · ConflictBanner · ThemeToggle · ui/
+lib/            schemas.ts · settle.ts · ics.ts · overlap.ts (pure, tested)
+                anthropic.ts · agents/* · prompts/* · orchestrator.ts · grader.ts · fixtures.ts
+tests/          settle · ics · overlap · schemas · golden (deterministic) + rubric.llm (graded)
+brief.md  rubric.md  workflow.mjs        # the verifiable-done harness
+```
+
+**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind v4 · `@anthropic-ai/sdk` + Opus 4.8 · `@modelcontextprotocol/sdk` + `@mcp-ui/server` · `tsx` · Vitest · Vercel.
 
 ---
 
@@ -42,74 +104,18 @@ Click **"Load demo blob"** → **Untangle**. The demo runs offline from a commit
 
 ```bash
 npm test                 # deterministic: schema + ledger math + .ics + overlap + golden snapshots
+npm run mcp:smoke        # the MCP contract: tools/list + untangle + a non-empty ui:// widget (offline)
 npm run test:rubric      # Opus grades the output against rubric.md (needs ANTHROPIC_API_KEY)
 node workflow.mjs verify # tests + a 200 from the live URL + the demo blob flags its planted conflict
-#                        # -> prints "DONE: GREEN" or "DONE: RED (reason)"
 ```
-
-**done = `npm test` green  AND  `test:rubric` overall_pass  AND  the deployed URL renders the demo fixture and flags the double-booking.**
 
 Several rubric criteria (schema validity, calendar correctness, ledger reconciliation) are **computed in code**, and the Opus grader is told to defer to those verdicts — so a hallucinating grader can't pass genuinely broken math.
 
----
-
-## Rerun it tomorrow on a new problem
-
-The harness is generic. To point it at a different problem, change three inputs and re-run — **no code change**:
-
-```
-brief.md              # the problem + the contract + what "done" means
-rubric.md             # binary, machine-gradable pass/fail criteria
-fixtures/*_input.txt  # example inputs
-```
-
-```bash
-node workflow.mjs all   # scaffold → generate → test → grade → verify → report
-```
-
-`fixtures/new_input.txt` is an unseen blob with **no snapshot** — run it live to prove the pipeline generalizes.
+The harness is generic: swap `brief.md` + `rubric.md` + `fixtures/*_input.txt` and `node workflow.mjs all` re-runs scaffold → generate → test → grade → verify on a new problem, no code change.
 
 ---
 
-## How Claude verified its own work (the two self-catch beats)
-
-1. **In-product** — the **validation agent** runs a second Opus pass whose only job is to find what the first passes got wrong. On the demo blob it catches a real contradiction (both parents planned Friday pickup) and the **Conflicts** banner fires. A deterministic overlap check independently flags the same thing, so the banner can't be empty when a real conflict exists.
-2. **In-build** — `git checkout demo/seeded-failure` ships an output with an off-by-a-few-dollars ledger. `node workflow.mjs grade` prints the failing criterion → fix → re-grade passes. The model graded its own work against `rubric.md` and caught the regression.
-
----
-
-## Architecture
-
-```
-POST /api/process { blob }                         (server-only; the browser never sees the key)
-   │
-   ├─ Stage A  PARALLEL   schedule agent ‖ expense agent          [Opus 4.8, effort: medium]
-   ├─ Stage B  OUR CODE   settle() → ledger ; overlap() → flags   (deterministic, unit-tested)
-   ├─ Stage C  PARALLEL   comms agent ‖ validation agent          [validation effort: high]
-   └─ Stage D  assemble + merge model & deterministic conflicts → JSON
-```
-
-- **Opus 4.8 via `messages.parse()` + `zodOutputFormat`** — structured output validated against Zod (the single source of truth in `lib/schemas.ts`). Adaptive thinking; `effort` `medium`/`high`; no sampling params.
-- **The ledger is computed by code, not the model** — the expense agent only emits line items; `lib/settle.ts` nets them, so the money is always correct on stage.
-- **Safe Mode** — a pasted blob matching a golden returns a committed snapshot with zero API calls. Demo-proof and offline-safe; add `?live=1` to force the real pipeline.
-- **Never a raw 500** — the route always returns a `{ ok, result?, error? }` envelope; per-agent failures degrade gracefully.
-
-### Repo layout
-
-```
-app/            page.tsx (the one screen) + api/process + api/health
-components/      InputPanel, ScheduleCard, SettleUpCard, MessageCard, ConflictBanner, SourceTrace, ui/
-lib/            schemas.ts · settle.ts · ics.ts · overlap.ts (pure, tested)
-                anthropic.ts · agents/* · prompts/* · orchestrator.ts · grader.ts · fixtures.ts
-tests/          settle · ics · overlap · schemas · golden  (deterministic) + rubric.llm (graded)
-brief.md  rubric.md  workflow.mjs        # the verifiable-done harness
-```
-
-**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind v4 · `@anthropic-ai/sdk` + Opus 4.8 · Vitest · deployed on Vercel.
-
----
-
-## Deploy (Vercel)
+## Deploy (web, Vercel)
 
 ```bash
 npx vercel                                  # preview
@@ -117,10 +123,8 @@ npx vercel env add ANTHROPIC_API_KEY production
 npx vercel --prod                           # live URL
 ```
 
-The key is read only inside `app/api/**` and is **never** prefixed `NEXT_PUBLIC_`. Confirm no real key string is committed before pushing.
-
----
+The key is read only inside `app/api/**` and is **never** prefixed `NEXT_PUBLIC_`.
 
 ## License
 
-MIT. Built for Claude Build Day — see `docs/build-narrative.md` for how it was directed and where it caught itself.
+MIT. See `docs/build-narrative.md` for how it was directed and where it caught itself.
