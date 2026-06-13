@@ -70,7 +70,7 @@ export function ScheduleCard({
               <li
                 key={e.id}
                 className={`rounded-xl border px-3 py-2.5 ${
-                  conflicted ? "border-danger/30 bg-danger-soft" : "border-line bg-paper"
+                  conflicted ? "border-danger/30 bg-danger-soft/80 backdrop-blur-sm" : "glass-crystal-soft"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">

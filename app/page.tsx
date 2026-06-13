@@ -8,6 +8,7 @@ import { ScheduleCard } from "@/components/ScheduleCard";
 import { SettleUpCard } from "@/components/SettleUpCard";
 import { MessageCard } from "@/components/MessageCard";
 import { Pill } from "@/components/ui/Pill";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Home() {
   const [blob, setBlob] = useState("");
@@ -49,6 +50,7 @@ export default function Home() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold tracking-tight text-ink">Cadence</h1>
           <Pill tone="accent">logistics, not advice</Pill>
+          <ThemeToggle />
         </div>
         <p className="mt-1.5 text-sm text-muted">
           Paste the week&apos;s chaos. Get a clean schedule, a fair settle-up, and a neutral message

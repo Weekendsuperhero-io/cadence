@@ -12,7 +12,7 @@ export function SettleUpCard({ ledger, expenses }: { ledger: Ledger; expenses: E
           {ledger.net.map((n, i) => (
             <li
               key={i}
-              className="flex items-baseline justify-between rounded-xl bg-accent-soft px-3 py-2"
+              className="flex items-baseline justify-between rounded-xl bg-accent-soft/85 px-3 py-2 backdrop-blur-sm glow-hover"
             >
               <span className="text-sm text-ink">
                 <span className="font-semibold">{n.from}</span> owes{" "}
@@ -33,7 +33,7 @@ export function SettleUpCard({ ledger, expenses }: { ledger: Ledger; expenses: E
           </div>
           <ul className="space-y-2">
             {expenses.items.map((e) => (
-              <li key={e.id} className="rounded-xl border border-line bg-paper px-3 py-2">
+              <li key={e.id} className="rounded-xl glass-crystal-soft px-3 py-2">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm text-ink">{e.description}</span>
                   <span className="text-sm tabular-nums text-muted">${e.amount.toFixed(2)}</span>

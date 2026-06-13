@@ -1,29 +1,26 @@
-# Cadence — Continue Here (session handoff)
+# Cadence — Continue Here (handoff)
 
-Drop this into a fresh session: **"Continue Cadence — read docs/CONTINUE.md."** Nothing is lost on restart; everything below is on disk + git.
+New session? Say: **"Continue Cadence — read docs/CONTINUE.md."** Everything is on disk + git.
 
-## State (all built + verified)
-- **Cadence web app** at `~/CODE/cadence` — Next.js + TS + Tailwind, 4-agent **Opus 4.8** pipeline, deterministic settle/ics/overlap, safe-mode golden fixtures. `npm test` = 21 green; `npm run test:rubric` = live grader 2/2; `node workflow.mjs verify` = **DONE: GREEN**. Live pipeline verified on real Opus (demo ~36s, conflicts caught, $82.50 ledger).
-- Git: `main` clean + `demo/seeded-failure` branch. No secrets / no node_modules tracked. `package-lock.json` committed.
-- **Pending (needs Mark's login):** public GitHub repo push + Vercel deploy (commands in the Obsidian "Cadence — Build Day Command Center.md").
-- Run locally: `cd ~/CODE/cadence && npm run dev` → http://localhost:3000.
-- Key is in `.env.local` (real `sk-ant`, never committed).
+## What it is
+Next.js + TS + Tailwind v4 — "a Co-Pilot for Co-Parents." Paste messy co-parent messages → clean **schedule**, reconciled **settle-up**, neutral **message**, and **conflicts** to confirm. 4-agent **Opus 4.8** pipeline + deterministic settle/ics/overlap. Engine: `lib/orchestrator.ts` → `runPipeline`; offline goldens via `lib/fixtures.ts` → `matchGolden`.
 
-## Why we restarted: MCP reachability
-The EventKit / AgentMail / (new) iMessage MCPs showed up as gateway **resources** (`ListMcpResourcesTool`) but were **not callable tools** in the agent runtime — `eventkit__*` / `agentmail__*` resolve nothing via ToolSearch; a subagent confirmed "No such tool available." They live behind a **gateway aggregator** (which only exposes `spawn_subagent`), and that bridge isn't loadable here either.
+## State — built + verified
+- **Web app** — `npm test` 21 green · `npm run build` green · `npm run dev` → http://localhost:3000. Key in `.env.local` (`ANTHROPIC_API_KEY`, `NEXT_PUBLIC_SAFE_MODE=1`).
+- **cadence-mcp** (`cadence-mcp/`) — stdio MCP server wrapping the engine. Tool **`untangle({ blob })`** → structured `ProcessResult` **+** inline `ui://cadence/result` widget (`text/html;profile=mcp-app`). `npm run mcp:smoke` = 13/13 offline; live path proven (~26s, correct settle-up, caught double-booking). Register:
+  `claude mcp add cadence -- <repo>/node_modules/.bin/tsx --tsconfig <repo>/cadence-mcp/tsconfig.json <repo>/cadence-mcp/src/index.ts`
+- **UI** — glass **crystal** surfaces + teal hover-glow across all components, plus **dark mode** via the 🌙 toggle (class-based `.dark`, no-flash script in `app/layout.tsx`, `components/ThemeToggle.tsx`). Glass/dark knobs live in `app/globals.css` (`--glass-surface*`, `:root.dark`). Glass aesthetic was *lifted* from the kit — no kit deps added.
 
-**Fix:** register the MCPs as **direct session MCP servers** (not only behind the gateway), then restart, e.g.:
-```bash
-claude mcp add imessage -- npx -y imessage-mcp            # the read-only one Mark installed
-# agentmail / eventkit: add their built Rust binaries as stdio servers, or ensure they're in this session's .mcp.json (not just the gateway)
-```
-After restart, verify by calling `eventkit__list_events` / `agentmail__search_messages` directly. If they resolve as `mcp__*` tools, the real-data test is unblocked.
+## Blocked (needs Mark)
+- **Real-data test** — EventKit / AgentMail / iMessage MCPs are **gateway resources, not callable tools** in this runtime (re-confirmed: ToolSearch, the `subagent` bridge, and `ReadMcpResourceTool` all fail). Fix: register them as **direct session MCP servers + restart** (e.g. `claude mcp add imessage -- npx -y imessage-mcp`; eventkit/agentmail as stdio binaries), then pull events + co-parent emails/iMessages → one blob → `untangle({ blob, live: true })`. Co-parents: Jessica Leon (Metztli), Rachel Blake (Sebastian & Shane) — be sensitive re: the Rachel separation.
+- **Deploy** — GitHub repo push + Vercel need Mark's login.
 
-## Next two moves
-1. **Real-data test** (once MCPs callable): pull events (`eventkit__list_events`, window) + co-parent emails (`agentmail__search_messages`, sender+date) → normalize to a blob → `POST localhost:3000/api/process?live=1` → eyeball the extracted schedule / settle-up / conflicts.
-2. **`cadence-mcp` (MCP-UI v1)** — the strategic direction: wrap the existing `lib/` engine (`runPipeline`) in a TypeScript MCP server using `@mcp-ui/server`. Tool `untangle({ blob })` → returns structured result **+** a `ui://cadence/result` HTML widget (port the 4 cards) so it renders **inline in Claude**, next to the email/events/iMessage MCPs. Then the host can feed those siblings in → dissolves the ingestion problem and "stays in the app." v2: `untangle_window({source, contact, days})` + in-widget actions via `app.callServerTool()`. (TS, reusing the engine — intentionally not Rust; don't reimplement the pipeline.)
+## Housekeeping
+- **`os-glass/`** is a separate nested git repo (the shadcn glass kit Mark added). It's **excluded from `tsconfig.json`** so it doesn't break typecheck/build. Consider gitignoring or removing it once done.
+- **Uncommitted:** `cadence-mcp/`, the UI changes (`app/`, `components/`, `tsconfig.json`), `package.json`/`-lock`, this file. Nothing committed yet.
 
-## Pointers
-- Repo: `~/CODE/cadence` (README, brief.md, rubric.md, workflow.mjs, docs/).
-- Command center + submission checklist: Obsidian `Cadence — Build Day Command Center.md`.
-- iMessage decision: official `imessage@claude-plugins-official` (verified decodes attributedBody, read-only DB) or read-only `anipotts/imessage-mcp`.
+## Next
+1. **cadence-mcp v2** — `untangle_window({ source, contact, days })` that pulls from the sibling MCPs itself + in-widget actions (Copy, `.ics`, add-to-calendar) via `app.callServerTool()`.
+2. Commit the work; GitHub push + Vercel deploy.
+
+Pointers: `cadence-mcp/README.md` · `README.md` · `brief.md` · `rubric.md` · `workflow.mjs`.

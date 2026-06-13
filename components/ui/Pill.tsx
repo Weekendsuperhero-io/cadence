@@ -4,7 +4,7 @@ type Tone = "muted" | "accent" | "warn" | "danger";
 
 export function Pill({ tone = "muted", children }: { tone?: Tone; children: ReactNode }) {
   const tones: Record<Tone, string> = {
-    muted: "bg-paper text-muted border-line",
+    muted: "glass-crystal-soft text-muted",
     accent: "bg-accent-soft text-accent border-accent/20",
     warn: "bg-warn-soft text-warn border-warn/20",
     danger: "bg-danger-soft text-danger border-danger/20",

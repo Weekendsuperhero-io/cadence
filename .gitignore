@@ -37,3 +37,7 @@ yarn-error.log*
 
 # test coverage
 /coverage
+
+# os-glass — local reference kit (separate nested repo); its glass aesthetic was lifted into
+# Cadence's own CSS, so the kit itself is not part of this repo.
+/os-glass/

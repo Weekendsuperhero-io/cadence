@@ -12,8 +12,8 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
-      <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+    <section className="flex flex-col overflow-hidden rounded-2xl glass-crystal">
+      <header className="flex items-center justify-between gap-3 border-b border-white/50 px-5 py-3.5">
         <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-ink">
           {icon ? <span aria-hidden>{icon}</span> : null}
           {title}
