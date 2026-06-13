@@ -11,7 +11,10 @@
     "test": "vitest run tests/schemas.test.ts tests/settle.test.ts tests/ics.test.ts tests/overlap.test.ts tests/golden.test.ts",
     "test:rubric": "vitest run tests/rubric.llm.test.ts",
     "verify": "node workflow.mjs verify",
-    "workflow": "node workflow.mjs"
+    "workflow": "node workflow.mjs",
+    "mcp": "tsx --tsconfig cadence-mcp/tsconfig.json cadence-mcp/src/index.ts",
+    "mcp:smoke": "tsx --tsconfig cadence-mcp/tsconfig.json cadence-mcp/scripts/smoke.ts",
+    "mcp:inspect": "npx @modelcontextprotocol/inspector tsx --tsconfig cadence-mcp/tsconfig.json cadence-mcp/src/index.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.1",
@@ -21,12 +24,16 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@mcp-ui/server": "^6.1.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "@tailwindcss/postcss": "^4.3.1",
     "@types/node": "^25.9.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "dotenv": "^17.4.2",
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.1",
+    "tsx": "^4.22.4",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8"
   }
