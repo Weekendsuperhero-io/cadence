@@ -14,3 +14,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 // quiet: true is REQUIRED — dotenv's startup "tip" uses console.log (stdout), which would
 // corrupt the JSON-RPC channel of this stdio MCP server. stdout must carry protocol bytes only.
 loadEnv({ path: resolve(HERE, "../../.env.local"), quiet: true });
+
+// cadence-mcp is a local stdio server (no Vercel 60s limit). Give the Opus agents room so larger,
+// real-world inputs don't get cut off at the web app's 25s/28s ceiling. .env.local can override.
+if (!process.env.CADENCE_AGENT_TIMEOUT_MS) process.env.CADENCE_AGENT_TIMEOUT_MS = "90000";

@@ -35,9 +35,11 @@ export async function runStructured<T>(opts: {
   maxTokens?: number;
   timeoutMs?: number;
 }): Promise<T> {
-  const client = opts.timeoutMs
-    ? anthropic().withOptions({ timeout: opts.timeoutMs })
-    : anthropic();
+  // CADENCE_AGENT_TIMEOUT_MS (set by long-running hosts like cadence-mcp) overrides the agent's
+  // own timeout so larger real-world inputs aren't cut short. The web app leaves it unset (25s).
+  const envTimeout = Number(process.env.CADENCE_AGENT_TIMEOUT_MS) || 0;
+  const timeout = envTimeout || opts.timeoutMs;
+  const client = timeout ? anthropic().withOptions({ timeout }) : anthropic();
 
   const res = await client.messages.parse({
     model: MODEL,

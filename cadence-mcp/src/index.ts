@@ -108,7 +108,9 @@ async function main() {
   );
 
   await server.connect(new StdioServerTransport());
-  console.error("[cadence-mcp] untangle ready on stdio");
+  // Print the effective agent timeout so a restart can be verified to have loaded the fix.
+  const t = process.env.CADENCE_AGENT_TIMEOUT_MS ?? "25000 (per-agent default)";
+  console.error(`[cadence-mcp] untangle ready on stdio · agent timeout ${t}ms`);
 }
 
 main().catch((e) => {

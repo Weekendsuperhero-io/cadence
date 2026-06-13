@@ -34,8 +34,14 @@ function fallbackMessage(): MessageDraft {
 
 const FAIL: unique symbol = Symbol("cadence-agent-fail");
 
+/** Per-agent hard ceiling. Default 28s keeps the web app under Vercel's 60s for two stages;
+ *  long-running hosts (cadence-mcp) raise it via CADENCE_AGENT_TIMEOUT_MS (no Vercel limit). */
+const GUARD_MS = process.env.CADENCE_AGENT_TIMEOUT_MS
+  ? Number(process.env.CADENCE_AGENT_TIMEOUT_MS) + 5_000
+  : 28_000;
+
 /**
- * Run an agent with a HARD 28s ceiling (so two sequential stages stay under Vercel's 60s limit
+ * Run an agent with a HARD ceiling (so two sequential stages stay under Vercel's 60s limit
  * even if the SDK timeout retries), falling back + recording degradation on timeout or error.
  */
 async function guard<T>(
@@ -46,7 +52,7 @@ async function guard<T>(
 ): Promise<T> {
   const r = await withTimeout<T | typeof FAIL>(
     run().catch(() => FAIL),
-    28_000,
+    GUARD_MS,
     FAIL,
   );
   if (r === FAIL) {
