@@ -8,6 +8,9 @@ import { overlaps } from "@/lib/overlap";
 import { buildIcs, countVevents, calendarableCount } from "@/lib/ics";
 
 const RUBRIC = readFileSync(new URL("../rubric.md", import.meta.url), "utf8");
+// The pipeline always feeds the model a reference date; grade against the same anchor so relative
+// dates ("Saturday") resolved to ISO are judged as resolution, not invention (matches the snapshots).
+const REF = "Reference date (today): 2026-06-15";
 
 /** Deterministic verdicts for the rubric's "computed:" criteria (R1/R4/R6/R7). The grader defers to
  *  these so a hallucinating grader cannot pass genuinely broken schema/calendar/math output. */
@@ -42,7 +45,7 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)("rubric (LLM-graded)", () => {
       const computed = computeFacts(result);
       expect(computed).toEqual({ R1: true, R4: true, R6: true, R7: true });
 
-      const g = await gradeAgainstRubric({ rubric: RUBRIC, blob: DEMO_INPUT, result, computed });
+      const g = await gradeAgainstRubric({ rubric: RUBRIC, blob: `${REF}\n\n${DEMO_INPUT}`, result, computed });
       const fails = g.results.filter((r) => !r.pass).map((r) => `${r.id}: ${r.evidence}`);
       expect(g.overall_pass, `failing: ${fails.join(" | ")}`).toBe(true);
     },
@@ -55,7 +58,7 @@ describe.skipIf(!process.env.ANTHROPIC_API_KEY)("rubric (LLM-graded)", () => {
       const result = matchGolden(CLEAN_INPUT)!;
       const computed = computeFacts(result);
 
-      const g = await gradeAgainstRubric({ rubric: RUBRIC, blob: CLEAN_INPUT, result, computed });
+      const g = await gradeAgainstRubric({ rubric: RUBRIC, blob: `${REF}\n\n${CLEAN_INPUT}`, result, computed });
       const fails = g.results.filter((r) => !r.pass).map((r) => `${r.id}: ${r.evidence}`);
       expect(g.overall_pass, `failing: ${fails.join(" | ")}`).toBe(true);
     },

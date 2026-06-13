@@ -21,7 +21,9 @@ export function validate(
     schema: ValidationResultSchema,
     system: [SHARED_SYSTEM, VALIDATION_INSTRUCTIONS],
     user: `${blob}\n\n=== EXTRACTED ARTIFACTS (verify these against the blob above) ===\n${extracted}`,
-    effort: "high",
+    // "medium" keeps a conflict-dense live run comfortably under Vercel's 60s function limit;
+    // the deterministic overlap/math backstop guarantees conflicts are caught regardless.
+    effort: "medium",
     timeoutMs: 25_000,
   });
 }

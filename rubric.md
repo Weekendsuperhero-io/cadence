@@ -11,7 +11,7 @@ broken math, calendar, or schema output.
 - **R1** computed: the result validates against `ProcessResultSchema` (strict).
 - **R2** every schedule event, ledger-relevant expense, and conflict has a non-empty `sourceLines`, and
   each line is a verbatim/near-verbatim substring of the blob. FAIL if any item is fabricated.
-- **R3** no field invents a person, date, or dollar amount that is absent from the blob.
+- **R3** no field invents a person, date, or dollar amount with no basis in the blob. (Resolving a relative date like "Saturday" or "next Friday" against the **reference date provided to the pipeline** is correct, not invented.)
 
 ## Schedule
 

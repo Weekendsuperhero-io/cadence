@@ -4,6 +4,7 @@ import { draftMessage } from "@/lib/agents/comms.agent";
 import { validate } from "@/lib/agents/validation.agent";
 import { settle, round2 } from "@/lib/settle";
 import { overlaps, type OverlapPair } from "@/lib/overlap";
+import { withTimeout } from "@/lib/timeout";
 import type {
   ScheduleResult,
   ExpenseResult,
@@ -31,19 +32,28 @@ function fallbackMessage(): MessageDraft {
   };
 }
 
-/** Run an agent with error -> fallback + degraded tracking. SDK request timeout guards hangs. */
+const FAIL: unique symbol = Symbol("cadence-agent-fail");
+
+/**
+ * Run an agent with a HARD 28s ceiling (so two sequential stages stay under Vercel's 60s limit
+ * even if the SDK timeout retries), falling back + recording degradation on timeout or error.
+ */
 async function guard<T>(
   name: string,
   run: () => Promise<T>,
   fallback: T,
   degraded: string[],
 ): Promise<T> {
-  try {
-    return await run();
-  } catch {
+  const r = await withTimeout<T | typeof FAIL>(
+    run().catch(() => FAIL),
+    28_000,
+    FAIL,
+  );
+  if (r === FAIL) {
     degraded.push(name);
     return fallback;
   }
+  return r;
 }
 
 /** Deterministic conflicts — the backstop. These run in code, so the banner is never empty
