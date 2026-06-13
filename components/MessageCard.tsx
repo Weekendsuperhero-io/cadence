@@ -33,7 +33,7 @@ export function MessageCard({ message }: { message: MessageDraft }) {
           Re: {message.subject}
         </div>
       ) : null}
-      <p className="whitespace-pre-wrap rounded-xl border border-line bg-paper px-3 py-3 text-sm leading-relaxed text-ink">
+      <p className="whitespace-pre-wrap rounded-xl glass-crystal-soft px-3 py-3 text-sm leading-relaxed text-ink">
         {message.body}
       </p>
       {message.omittedDueToConflict.length > 0 && (

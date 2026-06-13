@@ -18,7 +18,7 @@ export function InputPanel({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-4 shadow-sm">
+    <div className="rounded-2xl glass-crystal p-4">
       <textarea
         value={blob}
         onChange={(e) => setBlob(e.target.value)}
@@ -27,7 +27,7 @@ export function InputPanel({
         }}
         placeholder="Paste the week's texts, emails, and notes here…  (⌘/Ctrl + Enter to untangle)"
         rows={8}
-        className="w-full resize-y rounded-xl border border-line bg-paper px-4 py-3 text-sm leading-relaxed text-ink outline-none placeholder:text-muted focus:border-accent"
+        className="w-full resize-y rounded-xl glass-crystal-soft px-4 py-3 text-sm leading-relaxed text-ink outline-none placeholder:text-muted focus:border-accent"
       />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button onClick={onRun} disabled={loading || !blob.trim()}>
@@ -38,7 +38,7 @@ export function InputPanel({
             Load demo blob ▾
           </Button>
           {open && (
-            <div className="absolute z-10 mt-1 w-72 overflow-hidden rounded-xl border border-line bg-card shadow-lg">
+            <div className="absolute z-10 mt-1 w-72 overflow-hidden rounded-xl glass-crystal shadow-lg">
               {GOLDENS.map((g) => (
                 <button
                   key={g.id}

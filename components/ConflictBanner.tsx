@@ -7,7 +7,7 @@ import { SourceTrace } from "@/components/SourceTrace";
 export function ConflictBanner({ conflicts }: { conflicts: Conflict[] }) {
   if (!conflicts.length) {
     return (
-      <div className="rounded-2xl border border-accent/20 bg-accent-soft px-5 py-3 text-sm font-medium text-accent">
+      <div className="rounded-2xl border border-accent/20 bg-accent-soft/70 px-5 py-3 text-sm font-medium text-accent backdrop-blur-md">
         ✓ Nothing to confirm — the schedule has no clashes and the money reconciles.
       </div>
     );
@@ -16,8 +16,8 @@ export function ConflictBanner({ conflicts }: { conflicts: Conflict[] }) {
   const blocking = conflicts.some((c) => c.severity === "block");
   return (
     <div
-      className={`rounded-2xl border px-5 py-4 ${
-        blocking ? "border-danger/30 bg-danger-soft" : "border-warn/30 bg-warn-soft"
+      className={`rounded-2xl border px-5 py-4 backdrop-blur-md ${
+        blocking ? "border-danger/30 bg-danger-soft/70" : "border-warn/30 bg-warn-soft/70"
       }`}
     >
       <div className="flex items-center gap-2">
@@ -30,7 +30,7 @@ export function ConflictBanner({ conflicts }: { conflicts: Conflict[] }) {
       </div>
       <ul className="mt-3 space-y-3">
         {conflicts.map((c, i) => (
-          <li key={i} className="rounded-xl border border-line bg-card px-3 py-2.5">
+          <li key={i} className="rounded-xl glass-crystal-soft px-3 py-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone={c.severity === "block" ? "danger" : "warn"}>
                 {c.kind.replace(/_/g, " ").toLowerCase()}
