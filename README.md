@@ -8,6 +8,14 @@ One engine, **two surfaces**: a **Claude MCP** that renders its result **inline 
 
 ---
 
+## Demo
+
+<video src="https://github.com/Weekendsuperhero-io/cadence/raw/main/cadence-demo.mp4" controls muted width="100%"></video>
+
+▶ **[Watch the demo](https://github.com/Weekendsuperhero-io/cadence/raw/main/cadence-demo.mp4)** — Cadence untangling a real week of co-parenting logistics, inline in Claude.
+
+---
+
 ## What you get
 
 Paste a messy week of texts, emails, and notes → four structured artifacts:
